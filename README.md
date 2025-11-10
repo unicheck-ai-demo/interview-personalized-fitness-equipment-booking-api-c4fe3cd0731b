@@ -42,16 +42,71 @@ Good luck and enjoy!
 
 ## About Project
 
+A Django-based backend for fitness centers enabling personalized workout and nutrition plans alongside real-time gym equipment booking. Members receive tailored plans from trainers, track workouts, and adjust based on progress. Facilities manage equipment usage with conflict-free booking, maintenance tracking, and availability updates. The service integrates workout scheduling, nutritional guidance, and real-time booking logic to deliver a cohesive member experience.
+
+[see more details](docs/)
+
 ### Tech Stack
 
 - Python: 3.11
 - Django: 4
-- Celery: 5
 - API: Django REST Framework
 - Database: PostgreSQL 15
 - Caching: Redis 7
 - Testing: Pytest, Pytest-Django
+- Architecture: Service Pattern, Resource-Based API
 - Dependency Management: `requirements.txt`
+
+
+### Project Structure Overview
+```bash
+> tree -a --gitignore /app 
+.
+├── .env.example
+├── Dockerfile
+├── Makefile
+├── README.md
+├── app
+│   ├── api
+│   │   ├── serializers.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   ├── apps.py
+│   ├── migrations
+│   │   ├── 0001_initial.py
+│   │   └── 0002_alter_equipmentbooking_end_time_and_more.py
+│   ├── models.py
+│   └── services.py
+├── config
+│   ├── asgi.py
+│   ├── celery.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── docker-compose.yml
+├── docs
+│   └── README.md
+├── manage.py
+├── pyproject.toml
+├── requirements.txt
+└── tests
+    ├── api
+    │   ├── test_auth_token.py
+    │   ├── test_equipment_api.py
+    │   ├── test_equipmentbooking_create.py
+    │   ├── test_health.py
+    │   └── test_user_profile_api.py
+    ├── app
+    │   ├── test_async_reminder.py
+    │   ├── test_booking_concurrency.py
+    │   ├── test_models.py
+    │   ├── test_progress_transaction.py
+    │   └── test_services.py
+    └── conftest.py
+
+9 directories, 33 files
+
+```
 
 ---
 Contact: [info@unicheck.ai](mailto:info@unicheck.ai)
