@@ -1,5 +1,7 @@
+
+from celery import shared_task
 from django.contrib.auth import get_user_model
-from django.db import transaction
+from django.db import DatabaseError, transaction
 
 from app.models import Equipment, EquipmentBooking, NutritionLog, UserProfile, WorkoutPlan
 
@@ -105,7 +107,21 @@ class EquipmentBookingService:
     @staticmethod
     @transaction.atomic
     def create(equipment, user_profile, start_time, end_time, status='booked'):
-        # Booking logic will later integrate locking; now atomic for consistency
+        # Row-level lock to avoid double booking (conflict-free)
+        from django.db import connection
+
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT id FROM app_equipment WHERE id = %s FOR UPDATE', [equipment.id])
+        # check for overlaps
+        conflict = (
+            EquipmentBooking.objects.filter(
+                equipment=equipment, status='booked', start_time__lt=end_time, end_time__gt=start_time
+            )
+            .select_for_update()
+            .exists()
+        )
+        if conflict:
+            raise DatabaseError('Equipment already booked in requested slot.')
         return EquipmentBooking.objects.create(
             equipment=equipment, user_profile=user_profile, start_time=start_time, end_time=end_time, status=status
         )
@@ -124,3 +140,37 @@ class EquipmentBookingService:
     @staticmethod
     def delete(booking):
         booking.delete()
+
+    @staticmethod
+    @transaction.atomic
+    def complete_booking_and_update_progress(booking_id):
+        booking = EquipmentBooking.objects.select_for_update().get(pk=booking_id)
+        booking.status = 'completed'
+        booking.save()
+        try:
+            user_profile = booking.user_profile
+            # update all related nutrition logs for the booking day
+            logs = NutritionLog.objects.select_for_update().filter(
+                user_profile=user_profile, date=booking.start_time.date()
+            )
+            # sample analytics: sum calories, update next workout
+            total_calories = sum(log.calories for log in logs)
+            workout_plans = WorkoutPlan.objects.filter(member=user_profile).order_by('-created_at')
+            if workout_plans.exists():
+                latest_plan = workout_plans.first()
+                if total_calories < 2000:
+                    latest_plan.description += '\nIncrease caloric intake next week.'
+                else:
+                    latest_plan.description += '\nMaintain current plan.'
+                latest_plan.save()
+            # analytics log stub (extend in real usage)
+        except Exception as exc:
+            transaction.set_rollback(True)
+            raise exc
+        return booking
+
+
+@shared_task(name='send_booking_reminder_email')
+def send_booking_reminder_email(booking_id):
+    # Imagine integration with email API here
+    return f'Reminder for booking {booking_id} sent.'
