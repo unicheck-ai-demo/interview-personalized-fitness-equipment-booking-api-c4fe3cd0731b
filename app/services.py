@@ -101,6 +101,15 @@ class EquipmentService:
     def delete(equipment):
         equipment.delete()
 
+    @staticmethod
+    def get_available_hours(equipment_id, date):
+        equipment = Equipment.objects.get(pk=equipment_id)
+        bookings = EquipmentBooking.objects.filter(equipment=equipment, status='booked', start_time__date=date)
+        hours = 24
+        for booking in bookings:
+            hours -= booking.end_time.hour - booking.start_time.hour
+        return hours
+
 
 class EquipmentBookingService:
     @staticmethod
