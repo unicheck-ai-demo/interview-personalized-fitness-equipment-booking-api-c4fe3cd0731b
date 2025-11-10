@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -18,7 +20,7 @@ def test_create_equipment_booking(authenticated_api_client):
     equipment = Equipment.objects.create(name='Bike')
     url = reverse('api:equipmentbooking-list')
     start_time = timezone.now()
-    end_time = start_time + timezone.timedelta(hours=1)
+    end_time = start_time + timedelta(hours=1)
     payload = {
         'equipment_id': equipment.id,
         'user_profile_id': profile.id,

@@ -4,32 +4,25 @@ from pathlib import Path
 import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 env = environ.Env(DEBUG=(bool, False))
 ENV_FILE_PATH = BASE_DIR / '.env'
 if os.path.exists(ENV_FILE_PATH):
     environ.Env.read_env(ENV_FILE_PATH)
-
 SECRET_KEY = env('SECRET_KEY', default='django-insecure-fallback-key-for-dev')
 DEBUG = env('DEBUG')
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['127.0.0.1', 'localhost'])
-
 INSTALLED_APPS = [
-    'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.gis',
-    # Third-party apps
     'rest_framework',
     'rest_framework.authtoken',
     'django_redis',
-    # Application
     'app.apps.AppConfig',
 ]
-
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -39,7 +32,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-
 ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
@@ -56,17 +48,14 @@ TEMPLATES = [
         },
     },
 ]
-
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
-
 DATABASES = {
     'default': {
         **env.db('DATABASE_URL', default='postgres://dbuser:dbpassword@db:5432/appdb'),
         'ENGINE': 'django.contrib.gis.db.backends.postgis',
     }
 }
-
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -81,7 +70,6 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
-
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
 USE_I18N = True
