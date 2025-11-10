@@ -9,7 +9,9 @@ User = get_user_model()
 
 
 def test_user_profile_crud():
-    user = User.objects.create(username='service_user', password='pass')
+    user = User.objects.create(username='service_user')
+    user.set_password('pass')
+    user.save()
     profile = UserProfileService.create(user=user, role=UserProfile.MEMBER)
     assert UserProfile.objects.count() == 1
     fetched = UserProfileService.get(profile.pk)
