@@ -22,15 +22,37 @@ class UserProfileSerializer(serializers.ModelSerializer):
 
 
 class WorkoutPlanSerializer(serializers.ModelSerializer):
+    trainer_id = serializers.PrimaryKeyRelatedField(
+        queryset=UserProfile.objects.filter(role=UserProfile.TRAINER), source='trainer', write_only=True, required=False
+    )
+    member_id = serializers.PrimaryKeyRelatedField(
+        queryset=UserProfile.objects.filter(role=UserProfile.MEMBER), source='member', write_only=True, required=False
+    )
     trainer = UserProfileSerializer(read_only=True)
     member = UserProfileSerializer(read_only=True)
 
     class Meta:
         model = WorkoutPlan
-        fields = ('id', 'name', 'description', 'trainer', 'member', 'created_at', 'updated_at')
+        fields = (
+            'id',
+            'name',
+            'description',
+            'trainer_id',
+            'trainer',
+            'member_id',
+            'member',
+            'created_at',
+            'updated_at',
+        )
 
 
 class NutritionLogSerializer(serializers.ModelSerializer):
+    user_profile_id = serializers.PrimaryKeyRelatedField(
+        queryset=UserProfile.objects.all(), source='user_profile', write_only=True
+    )
+    linked_workout_id = serializers.PrimaryKeyRelatedField(
+        queryset=WorkoutPlan.objects.all(), source='linked_workout', write_only=True, required=False
+    )
     user_profile = UserProfileSerializer(read_only=True)
     linked_workout = WorkoutPlanSerializer(read_only=True)
     calories = serializers.IntegerField(min_value=0)
@@ -40,7 +62,19 @@ class NutritionLogSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = NutritionLog
-        fields = ('id', 'user_profile', 'date', 'meal', 'calories', 'protein', 'carbs', 'fat', 'linked_workout')
+        fields = (
+            'id',
+            'user_profile_id',
+            'user_profile',
+            'date',
+            'meal',
+            'calories',
+            'protein',
+            'carbs',
+            'fat',
+            'linked_workout_id',
+            'linked_workout',
+        )
 
     def validate(self, attrs):
         if attrs.get('calories', 0) > 10000:
@@ -57,6 +91,12 @@ class EquipmentSerializer(serializers.ModelSerializer):
 
 
 class EquipmentBookingSerializer(serializers.ModelSerializer):
+    equipment_id = serializers.PrimaryKeyRelatedField(
+        queryset=Equipment.objects.all(), source='equipment', write_only=True
+    )
+    user_profile_id = serializers.PrimaryKeyRelatedField(
+        queryset=UserProfile.objects.all(), source='user_profile', write_only=True
+    )
     equipment = EquipmentSerializer(read_only=True)
     user_profile = UserProfileSerializer(read_only=True)
     status = serializers.ChoiceField(choices=EquipmentBooking.STATUS_CHOICES)
@@ -65,7 +105,18 @@ class EquipmentBookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = EquipmentBooking
-        fields = ('id', 'equipment', 'user_profile', 'start_time', 'end_time', 'status', 'created_at', 'updated_at')
+        fields = (
+            'id',
+            'equipment_id',
+            'equipment',
+            'user_profile_id',
+            'user_profile',
+            'start_time',
+            'end_time',
+            'status',
+            'created_at',
+            'updated_at',
+        )
 
     def validate(self, attrs):
         if attrs.get('start_time') and attrs.get('end_time'):
