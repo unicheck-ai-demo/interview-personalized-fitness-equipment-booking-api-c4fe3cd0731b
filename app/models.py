@@ -15,7 +15,7 @@ class UserProfile(models.Model):
         (STAFF, 'Staff'),
     ]
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
-    role = models.CharField(max_length=16, choices=ROLE_CHOICES)
+    role = models.CharField(max_length=16, choices=ROLE_CHOICES, db_index=True)
     phone = models.CharField(max_length=20, blank=True)
     joined_at = models.DateTimeField(default=timezone.now)
 
@@ -51,7 +51,7 @@ class WorkoutPlan(models.Model):
 
 class NutritionLog(models.Model):
     user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='nutrition_logs')
-    date = models.DateField(default=timezone.now)
+    date = models.DateField(default=timezone.now, db_index=True)
     meal = models.CharField(max_length=128)
     calories = models.IntegerField()
     protein = models.FloatField()
@@ -83,9 +83,9 @@ class EquipmentBooking(models.Model):
     ]
     equipment = models.ForeignKey(Equipment, on_delete=models.CASCADE, related_name='bookings')
     user_profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='bookings')
-    start_time = models.DateTimeField()
-    end_time = models.DateTimeField()
-    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default='booked')
+    start_time = models.DateTimeField(db_index=True)
+    end_time = models.DateTimeField(db_index=True)
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default='booked', db_index=True)
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
 
