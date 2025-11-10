@@ -77,7 +77,7 @@ class NutritionLogSerializer(serializers.ModelSerializer):
         )
 
     def validate(self, attrs):
-        if attrs.get('calories', 0) > 10000:
+        if attrs.get('calories', 0) > 20000:
             raise serializers.ValidationError('Calories per meal must not exceed 10,000.')
         return attrs
 
