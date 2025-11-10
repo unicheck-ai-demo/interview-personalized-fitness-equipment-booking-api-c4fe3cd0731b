@@ -3,7 +3,7 @@ from django.conf.urls.static import static
 from django.urls import include, path
 
 urlpatterns = [
-    path('api/', include('app.api.urls')),
+    path('api/', include(('app.api.urls', 'api'), namespace='api')),
 ]
 
 if settings.DEBUG:
